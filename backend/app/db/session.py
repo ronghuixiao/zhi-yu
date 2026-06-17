@@ -79,10 +79,13 @@ async def init_db():
     它会根据 SQLModel 中定义的模型创建所有表
 
     注意：生产环境应该用 Alembic 迁移，而不是自动建表
-    这里只是为了开发方便
+    这里只是为了开发方便（快速启动，不用手动建表）
     """
+    # 导入所有模型 → 这样 SQLModel.metadata 知道有哪些表
+    # 如果不导入，SQLModel 就不知道有这些表，create_all 就不会创建它们
+    from app.models import User, Document, Conversation, Message, Memory  # noqa: F401
+
     async with engine.begin() as conn:
-        # 导入所有模型，这样 SQLModel 知道要创建哪些表
-        # 这里暂时还没有模型，后面创建模型后会取消注释
-        # await conn.run_sync(SQLModel.metadata.create_all)
-        pass
+        # create_all: 如果表不存在就创建，已存在就跳过
+        # run_sync: 因为 SQLAlchemy 的 create_all 是同步的，需要包装成异步
+        await conn.run_sync(SQLModel.metadata.create_all)

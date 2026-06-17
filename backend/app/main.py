@@ -6,7 +6,7 @@ LifeTrail 后端入口文件
 1. 接待所有来访者（接收 HTTP 请求）
 2. 把来访者引导到正确的部门（路由分发）
 3. 提供一些公共服务（CORS、异常处理、生命周期管理）
-
+ 
 === FastAPI 的核心概念 ===
 - 路由（Route）：URL 和处理函数的映射关系
   比如 GET /api/articles 对应 get_articles() 函数
@@ -110,13 +110,11 @@ async def root():
 
 
 # === 注册路由 ===
-# 后面我们会创建各个模块的路由文件，在这里注册
-# 路由就像"分机号"，把不同的 URL 分发给不同的处理函数
-#
-# 示例（后面会取消注释）：
-# from app.api.v1.router import api_router
-# app.include_router(api_router, prefix="/api/v1")
-# 这样所有 /api/v1/* 的请求都会被 api_router 处理
+# 把所有 API 接口注册到应用中
+# prefix="/api/v1": 所有接口都以 /api/v1 开头（版本控制）
+# 这样 /auth/login 实际上是 /api/v1/auth/login
+from app.api.v1.router import api_router
+app.include_router(api_router, prefix="/api/v1")
 
 
 # === 直接运行入口 ===

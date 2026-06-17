@@ -3,73 +3,103 @@
 # ============================================================
 # 这个文件告诉 pip（Python 的包管理器）需要安装哪些第三方库
 # 运行: pip install -r requirements.txt
+#
+# 分类说明：
+# - Web 框架：处理 HTTP 请求
+# - 数据库：连接和操作 PostgreSQL
+# - 缓存：连接 Redis
+# - 认证：JWT Token 和密码加密
+# - AI：调用 Claude API
+# - 工具：辅助功能
 # ============================================================
 
-# --- Web 框架 ---
+# === Web 框架 ===
 # FastAPI: 现代、高性能的 Python Web 框架
-# 为什么选它？比 Flask 更快（基于异步），自带 API 文档，类型提示友好
+# 为什么选它而不是 Flask/Django？
+# 1. 原生支持 async/await（异步），并发性能好
+# 2. 自动生成 API 文档（Swagger UI）
+# 3. 类型提示友好，代码更安全
 fastapi==0.115.6
 
 # uvicorn: ASGI 服务器，用来运行 FastAPI 应用
-# 为什么需要它？FastAPI 本身不能直接跑，需要一个"发动机"来驱动它
-# ASGI 比 WSGI 的优势：支持异步、WebSocket、长连接
+# ASGI vs WSGI：
+# - WSGI（Flask 默认）：同步，一个请求处理完才能处理下一个
+# - ASGI（FastAPI 默认）：异步，可以同时处理多个请求
 uvicorn[standard]==0.34.0
 
-# --- 数据库 ---
-# sqlmodel: 由 FastAPI 作者开发，结合了 SQLAlchemy（ORM）和 Pydantic（数据校验）
-# 什么是 ORM？Object-Relational Mapping，用 Python 类来操作数据库表
-# 比如: article = Article(title="Hello") 就等于 INSERT INTO articles (title) VALUES ('Hello')
+# python-multipart: 处理表单数据和文件上传
+# FastAPI 的文件上传（UploadFile）依赖这个库
+python-multipart==0.0.18
+
+# === 数据库 ===
+# sqlmodel: 由 FastAPI 作者开发，结合了 SQLAlchemy 和 Pydantic
+# SQLAlchemy: Python 最流行的 ORM（用类操作数据库）
+# Pydantic: 数据校验（确保数据类型正确）
+# SQLModel 把两者合二为一，减少重复代码
 sqlmodel==0.0.22
 
 # asyncpg: PostgreSQL 的异步驱动
-# 为什么用异步？可以同时处理多个请求，不用等数据库返回才处理下一个
+# 驱动是什么？就是 Python 和数据库之间的"翻译官"
+# asyncpg 比 psycopg2 快，因为它是纯异步的
 asyncpg==0.30.0
 
 # alembic: 数据库迁移工具
-# 什么是迁移？当你修改了表结构（加字段、改类型），需要一个工具来安全地更新数据库
-# 没有迁移的话，你就得手动写 SQL 去改表，容易出错
+# 迁移：当表结构变了（加字段、改类型），安全地更新数据库
+# 没有迁移 → 手动写 SQL → 容易出错 → 数据丢失
 alembic==1.14.1
 
-# --- 缓存 ---
+# === 缓存 ===
 # redis: Python 的 Redis 客户端
-# Redis 是什么？一个内存数据库，速度极快，用来做缓存、会话存储
-# 在我们的项目中：缓存 AI 对话上下文、存储用户会话
+# Redis 用途：
+# 1. 缓存 AI 对话上下文（避免每次都从数据库读）
+# 2. 存储临时数据（验证码、会话等）
+# 3. 限流（防止 API 被滥用）
 redis[hiredis]==5.2.1
 
-# --- 认证与安全 ---
+# hiredis: Redis 的 C 语言扩展，解析速度更快
+# 已经包含在 redis[hiredis] 中，不需要单独安装
+
+# === 认证与安全 ===
 # python-jose: JWT（JSON Web Token）的实现
-# JWT 是什么？一种无状态的认证方式，用户登录后拿到一个 token，之后每次请求带上它
-# 比 session 的优势：不需要服务端存储状态，适合前后端分离
+# JWT 工作流程：
+# 1. 用户登录 → 服务端生成 Token 返回
+# 2. 用户每次请求带上 Token
+# 3. 服务端验证 Token 是否有效
+# 优势：无状态，不需要服务端存储 session
 python-jose[cryptography]==3.3.0
 
 # passlib: 密码加密库
-# 为什么不能存明文密码？数据库被泄露的话，所有用户的密码都暴露了
-# bcrypt 是一种"慢哈希"算法，故意算得慢，让暴力破解变得不现实
+# 为什么不能存明文密码？数据库泄露 → 所有密码暴露
+# bcrypt：故意算得慢的哈希算法，让暴力破解不现实
+# 比如：123456 → $2b$12$LJ3m4ys3Lz0YBNourxZMie...（不可逆）
 passlib[bcrypt]==1.7.4
 
-# python-multipart: 处理表单数据和文件上传
-# FastAPI 的文件上传功能依赖这个库
-python-multipart==0.0.18
-
-# --- AI ---
+# === AI ===
 # anthropic: Claude API 的官方 Python SDK
-# 用来调用 Claude 进行对话、分析等 AI 功能
+# 用来调用 Claude 进行对话、文档分析等
+# 我们的 Agent SDK 就是在这个基础上封装的
 anthropic==0.42.0
 
-# --- 配置管理 ---
-# pydantic-settings: 用 Pydantic 的方式管理环境变量配置
-# 比如从 .env 文件读取数据库密码、API Key 等
-# 类型安全：如果配置写错了类型，启动时就会报错，不会运行时才发现
+# === 配置管理 ===
+# pydantic-settings: 用 Pydantic 的方式管理环境变量
+# 好处：类型安全，配置错了启动就报错，不会运行时才发现
 pydantic-settings==2.7.1
 
 # python-dotenv: 读取 .env 文件
-# .env 文件存储敏感配置（密码、密钥），不会提交到 git
+# .env 文件存储敏感信息（密码、API Key），不会提交到 git
 python-dotenv==1.0.1
 
-# --- 工具库 ---
-# python-dateutil: 日期时间处理的增强库
+# === 工具库 ===
+# python-dateutil: 日期时间处理增强
+# 标准库的 datetime 功能有限，这个库补充了更多功能
 python-dateutil==2.9.0
 
 # httpx: 异步 HTTP 客户端
-# 用来调用外部 API（比如 Claude API 的备选方案）
+# 用途：调用外部 API（除了 Claude，还可能调用其他服务）
+# 比 requests 更好：原生支持 async/await
 httpx==0.28.1
+
+# aiofiles: 异步文件操作
+# 用途：异步读写文件（上传的文档、日志等）
+# 普通的 open() 是同步的，会阻塞整个程序
+aiofiles==24.1.0
