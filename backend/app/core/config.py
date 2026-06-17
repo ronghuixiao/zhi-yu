@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     # Claude API 密钥，从 https://console.anthropic.com 获取
     ANTHROPIC_API_KEY: Optional[str] = None
 
+    # OpenAI API 密钥（用于 Embedding 向量化）
+    # 从 https://platform.openai.com 获取
+    # 如果不配置，向量搜索会降级为纯关键词搜索
+    OPENAI_API_KEY: Optional[str] = None
+
     # 默认使用的模型
     # Haiku: 便宜、快，适合日常对话（约 ¥0.01/次对话）
     # Sonnet: 更聪明，适合复杂分析（约 ¥0.1/次对话）

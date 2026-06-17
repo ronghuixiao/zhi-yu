@@ -197,3 +197,73 @@ export const chatApi = {
     return request<Message[]>(`/chat/conversations/${conversationId}/messages`);
   },
 };
+
+// ==================== 分类 API ====================
+
+export const categoriesApi = {
+  /** 获取所有分类 */
+  list() {
+    return request<{ path: string; document_count: number; description: string | null }[]>(
+      "/categories/"
+    );
+  },
+
+  /** 获取分类下的文档 */
+  documents(categoryPath: string) {
+    return request<Document[]>(`/categories/${encodeURIComponent(categoryPath)}/documents`);
+  },
+};
+
+// ==================== 测验 API ====================
+
+export const quizApi = {
+  /** 生成测验题 */
+  generate(category?: string, count?: number) {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (count) params.set("count", String(count));
+    return request<{
+      question: string;
+      reference_answer: string;
+      source_doc_id: string | null;
+      source_doc_title: string | null;
+    }[]>(`/quiz/generate?${params.toString()}`);
+  },
+
+  /** 评判答案 */
+  grade(question: string, referenceAnswer: string, userAnswer: string) {
+    return request<{
+      score: number;
+      feedback: string;
+      correct_points: string[];
+      missing_points: string[];
+    }>("/quiz/grade", {
+      method: "POST",
+      body: JSON.stringify({
+        question,
+        reference_answer: referenceAnswer,
+        user_answer: userAnswer,
+      }),
+    });
+  },
+};
+
+// ==================== 日志 API ====================
+
+export const logsApi = {
+  /** 获取工具调用日志 */
+  list(params?: { conversation_id?: string; tool_name?: string; limit?: number }) {
+    const searchParams = new URLSearchParams();
+    if (params?.conversation_id) searchParams.set("conversation_id", params.conversation_id);
+    if (params?.tool_name) searchParams.set("tool_name", params.tool_name);
+    if (params?.limit) searchParams.set("limit", String(params.limit));
+    return request<any[]>(`/logs/?${searchParams.toString()}`);
+  },
+
+  /** 获取统计 */
+  stats() {
+    return request<Record<string, { count: number; avg_duration_ms: number; total_tokens: number }>>(
+      "/logs/stats"
+    );
+  },
+};
