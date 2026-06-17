@@ -43,10 +43,23 @@ async def create_document(
     """
     创建文档
 
-    需要登录（Depends(get_current_user)）
+    保存时自动：
+    1. AI 自动分类（如果没指定分类）
+    2. 生成 embedding 向量（用于语义搜索）
+    3. 更新分类统计
     """
     service = DocumentService(session)
     document = await service.create_document(current_user.id, body)
+
+    # 自动分类 + 向量化（异步执行，不阻塞响应）
+    try:
+        from app.sdk.agent import KnowledgeAgent
+        agent = KnowledgeAgent(current_user, session)
+        await agent.save_document_with_embedding(document, auto_classify=True)
+    except Exception as e:
+        # 分类/向量化失败不影响文档保存
+        print(f"[Documents] 自动分类/向量化失败: {e}")
+
     return DocumentResponse.model_validate(document)
 
 

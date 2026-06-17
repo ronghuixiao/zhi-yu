@@ -18,6 +18,7 @@ class DocumentCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200, description="文档标题")
     content: str = Field(default="", description="文档内容（支持 Markdown）")
     doc_type: str = Field(default="note", description="文档类型：note/article/bookmark/idea/log")
+    category: Optional[str] = Field(default=None, description="分类路径（不填则AI自动判断）")
     tags: List[str] = Field(default=[], description="标签列表", examples=[["python", "学习笔记"]])
     is_public: bool = Field(default=False, description="是否公开")
     summary: Optional[str] = Field(default=None, max_length=500, description="摘要（不填自动截取内容前200字）")
@@ -28,6 +29,7 @@ class DocumentUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1, max_length=200, description="新标题")
     content: Optional[str] = Field(default=None, description="新内容")
     doc_type: Optional[str] = Field(default=None, description="新类型")
+    category: Optional[str] = Field(default=None, description="新分类")
     tags: Optional[List[str]] = Field(default=None, description="新标签")
     is_public: Optional[bool] = Field(default=None, description="是否公开")
     summary: Optional[str] = Field(default=None, max_length=500, description="新摘要")
@@ -40,6 +42,7 @@ class DocumentResponse(BaseModel):
     title: str
     content: str
     doc_type: str
+    category: str = "未分类"
     tags: List[str]
     is_public: bool
     summary: Optional[str] = None

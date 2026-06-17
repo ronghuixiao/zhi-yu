@@ -35,6 +35,7 @@ export interface Document {
   title: string;
   content: string;
   doc_type: string;
+  category: string;
   tags: string[];
   is_public: boolean;
   summary: string | null;

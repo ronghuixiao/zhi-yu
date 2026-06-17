@@ -19,10 +19,11 @@ import { useAuthStore } from "@/store/auth";
 const navItems = [
   { href: "/dashboard", label: "📊 仪表盘", icon: "📊" },
   { href: "/dashboard/chat", label: "💬 AI 对话", icon: "💬" },
-  { href: "/dashboard/documents", label: "📝 文档", icon: "📝" },
-  { href: "/dashboard/categories", label: "📂 分类浏览", icon: "📂" },
+  { href: "/dashboard/knowledge", label: "📚 知识库", icon: "📚" },
+  { href: "/dashboard/documents", label: "📝 文档管理", icon: "📝" },
+  { href: "/dashboard/categories", label: "📂 分类", icon: "📂" },
   { href: "/dashboard/search", label: "🔍 搜索", icon: "🔍" },
-  { href: "/dashboard/quiz", label: "🧠 复习测验", icon: "🧠" },
+  { href: "/dashboard/quiz", label: "🧠 复习", icon: "🧠" },
   { href: "/dashboard/logs", label: "📋 AI 日志", icon: "📋" },
   { href: "/dashboard/settings", label: "⚙️ 设置", icon: "⚙️" },
 ];

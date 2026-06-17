@@ -61,6 +61,7 @@ class DocumentService:
             title=data.title,
             content=data.content,
             doc_type=data.doc_type,
+            category=data.category or "未分类",
             tags=data.tags,
             is_public=data.is_public,
             summary=summary,
