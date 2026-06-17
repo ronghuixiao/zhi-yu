@@ -1,0 +1,156 @@
+# ============================================================
+# LifeTrail Docker Compose 配置
+# ============================================================
+# Docker Compose 是什么？
+# 它是一个"指挥家"，同时管理多个 Docker 容器
+# 比如我们的项目需要 3 个服务：PostgreSQL、Redis、后端
+# 用 docker compose up 一条命令就能全部启动
+#
+# 什么是 Docker 容器？
+# 可以理解为一个"轻量级虚拟机"：
+# - 有自己的操作系统、文件系统、网络
+# - 但比虚拟机轻量得多（共享宿主机内核）
+# - 保证"在我电脑上能跑" = "在任何电脑上都能跑"
+# ============================================================
+
+version: "3.8"  # Docker Compose 文件格式版本
+
+services:
+  # === PostgreSQL 数据库 ===
+  # 这是我们的"主仓库"，存储所有数据
+  postgres:
+    image: postgres:16-alpine
+    # image: 使用官方 PostgreSQL 16 镜像
+    # alpine: 精简版，体积小（约 50MB vs 普通版 300MB）
+
+    container_name: lifetrail-postgres
+    # 给容器起个好认的名字
+
+    restart: unless-stopped
+    # 重启策略：除非手动停止，否则总是重启
+    # 这样服务器重启后数据库会自动恢复
+
+    environment:
+      # 环境变量：配置 PostgreSQL 的初始设置
+      # 这些只在第一次创建容器时生效（数据库已存在后修改无效）
+      POSTGRES_USER: lifetrail          # 数据库用户名
+      POSTGRES_PASSWORD: lifetrail123   # 数据库密码（生产环境要改！）
+      POSTGRES_DB: lifetrail            # 自动创建的数据库名
+
+    ports:
+      - "5432:5432"
+      # 端口映射：宿主机端口:容器端口
+      # 这样你可以在宿主机用 localhost:5432 连接数据库
+      # 也可以用数据库管理工具（如 DBeaver、pgAdmin）连接
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # 数据持久化：
+      # Docker 容器删除后，里面的数据会丢失
+      # volumes 把数据存储在宿主机上，容器删除重建后数据还在
+      # postgres_data 是一个"命名卷"，Docker 自动管理它的位置
+
+    healthcheck:
+      # 健康检查：Docker 定期检查数据库是否正常运行
+      # 如果不健康，Docker 会根据 restart 策略重启它
+      test: ["CMD-SHELL", "pg_isready -U lifetrail"]
+      # pg_isready: PostgreSQL 自带的健康检查命令
+      interval: 10s    # 每 10 秒检查一次
+      timeout: 5s      # 检查超时时间
+      retries: 5       # 连续失败 5 次才标记为不健康
+
+  # === Redis 缓存 ===
+  # Redis 是内存数据库，速度极快
+  # 我们用它来：缓存 AI 对话上下文、存储临时数据
+  redis:
+    image: redis:7-alpine
+    container_name: lifetrail-redis
+    restart: unless-stopped
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      # redis-cli ping: Redis 自带的健康检查
+      # 正常会返回 PONG
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # === FastAPI 后端 ===
+  # 这是我们的应用服务
+  # 注意：开发时我们通常直接在宿主机运行后端（方便热重载）
+  # 这个服务配置主要是为了生产环境部署
+  backend:
+    build:
+      context: ./backend
+      # 构建上下文：Dockerfile 所在的目录
+      dockerfile: Dockerfile
+      # 指定用哪个 Dockerfile 来构建镜像
+
+    container_name: lifetrail-backend
+    restart: unless-stopped
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      # 把数据库和 Redis 的连接信息传给后端
+      # 注意：这里用服务名（postgres、redis）作为主机名
+      # Docker 内部网络会自动解析这些名字
+      DATABASE_URL: postgresql+asyncpg://lifetrail:lifetrail123@postgres:5432/lifetrail
+      DATABASE_URL_SYNC: postgresql://lifetrail:lifetrail123@postgres:5432/lifetrail
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-your-super-secret-key-change-this}
+      # ${SECRET_KEY:-默认值}: 如果环境变量 SECRET_KEY 存在就用它，否则用默认值
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # depends_on: 后端依赖数据库和 Redis
+      # condition: service_healthy: 等它们健康检查通过后才启动后端
+      # 这样避免后端启动时数据库还没准备好
+
+    volumes:
+      - uploads_data:/app/uploads
+      # 上传文件的持久化存储
+
+  # === Next.js 前端 ===
+  # 开发时通常直接在宿主机运行（npm run dev）
+  # 这个服务主要是为了生产环境
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: lifetrail-frontend
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      # 前端需要知道后端 API 的地址
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      # NEXT_PUBLIC_ 前缀的变量会暴露给浏览器端代码
+
+    depends_on:
+      - backend
+
+# === 数据卷定义 ===
+# 命名卷：Docker 管理的持久化存储
+# 即使容器删除，数据卷中的数据也不会丢失
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  uploads_data:
+    driver: local

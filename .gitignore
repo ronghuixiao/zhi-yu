@@ -1,0 +1,53 @@
+# ============================================================
+# Git 忽略规则
+# ============================================================
+# Git 会忽略这些文件，不会把它们提交到版本控制
+# 为什么要忽略？
+# 1. 敏感信息（.env）不能泄露
+# 2. 自动生成的文件（node_modules、__pycache__）太大且可重建
+# 3. 编译产物（dist、build）可以从源码重新生成
+# ============================================================
+
+# --- 环境变量（包含密码、密钥） ---
+.env
+.env.local
+.env.production
+
+# --- Python ---
+__pycache__/          # Python 编译的字节码缓存
+*.py[cod]             # 编译的 .pyc 文件
+*.egg-info/           # 包安装信息
+dist/                 # 打包输出目录
+build/                # 构建目录
+.venv/                # 虚拟环境
+venv/                 # 虚拟环境（另一种命名）
+*.egg                 # Python 包
+
+# --- Node.js / Next.js ---
+node_modules/         # npm 依赖（太大，用 npm install 重新安装）
+.next/                # Next.js 构建缓存
+out/                  # Next.js 静态导出目录
+
+# --- Docker ---
+# 数据卷内容由 Docker 管理，不需要 git 跟踪
+
+# --- IDE ---
+.vscode/              # VS Code 配置
+.idea/                # JetBrains IDE 配置
+*.swp                 # Vim 临时文件
+*.swo
+
+# --- 操作系统 ---
+.DS_Store             # macOS 目录元数据
+Thumbs.db             # Windows 缩略图缓存
+
+# --- 上传的文件 ---
+uploads/              # 用户上传的文件（太大，需要单独备份）
+
+# --- 日志 ---
+*.log
+logs/
+
+# --- 数据库 ---
+*.db                  # SQLite 数据库文件
+*.sqlite3
