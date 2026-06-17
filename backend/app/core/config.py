@@ -31,15 +31,18 @@ class Settings(BaseSettings):
     DEBUG: bool = True  # 开发模式，生产环境要关掉
 
     # --- 数据库配置 ---
-    # PostgreSQL 连接格式: postgresql://用户名:密码@主机:端口/数据库名
-    # async 表示用异步驱动（asyncpg），同步用 psycopg2
-    DATABASE_URL: str = "postgresql+asyncpg://lifetrail:lifetrail123@localhost:5432/lifetrail"
+    # PostgreSQL 连接格式: postgresql+asyncpg://用户名:密码@主机:端口/数据库名
+    # 生产环境的值从 .env 文件读取，这里只是默认值（本地开发用）
+    DATABASE_URL: str = "postgresql+asyncpg://zhiyu:1234@localhost:5432/zhiyu"
 
-    # 同步数据库 URL（用于 Alembic 迁移，因为迁移工具不支持异步）
-    DATABASE_URL_SYNC: str = "postgresql://lifetrail:lifetrail123@localhost:5432/lifetrail"
+    # 同步数据库 URL（用于 Alembic 迁移，迁移工具不支持异步驱动）
+    DATABASE_URL_SYNC: str = "postgresql://zhiyu:1234@localhost:5432/zhiyu"
 
     # --- Redis 配置 ---
-    REDIS_URL: str = "redis://localhost:6379/0"
+    # 格式: redis://:密码@主机:端口/数据库号
+    # 如果 Redis 没密码: redis://localhost:6379/0
+    # 如果 Redis 有密码: redis://:密码@localhost:6379/0
+    REDIS_URL: str = "redis://:123321@localhost:6379/0"
 
     # --- JWT 认证配置 ---
     # SECRET_KEY: 用来签名 JWT 的密钥，必须保密！

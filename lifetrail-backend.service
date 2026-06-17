@@ -1,0 +1,31 @@
+# ============================================================
+# LifeTrail 后端 systemd 服务
+# ============================================================
+# 安装方法：
+#   cp lifetrail-backend.service /etc/systemd/system/
+#   systemctl daemon-reload
+#   systemctl enable lifetrail-backend
+#   systemctl start lifetrail-backend
+#
+# 常用命令：
+#   systemctl status lifetrail-backend   # 查看状态
+#   systemctl restart lifetrail-backend  # 重启
+#   systemctl stop lifetrail-backend     # 停止
+#   journalctl -u lifetrail-backend -f   # 查看日志
+# ============================================================
+
+[Unit]
+Description=LifeTrail Backend (FastAPI)
+After=network.target postgresql.service redis.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/www/wwwroot/lifetrail/backend
+Environment=PATH=/www/wwwroot/lifetrail/backend/.venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/www/wwwroot/lifetrail/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
