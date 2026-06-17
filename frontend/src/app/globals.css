@@ -1,0 +1,17 @@
+/*
+ * 全局样式
+ *
+ * @tailwind 指令告诉 Tailwind 注入它的基础样式、组件样式、工具类
+ * - base: 重置浏览器默认样式（比如 body 的 margin）
+ * - components: 组件级样式
+ * - utilities: 工具类（text-white, p-4 等）
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 自定义全局样式 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
