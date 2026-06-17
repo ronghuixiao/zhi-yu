@@ -58,17 +58,24 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 43200
 
     # --- AI 配置 ---
-    # Claude API 密钥，从 https://console.anthropic.com 获取
+    # LLM 提供商：ollama（本地部署，零成本）或 claude（云端 API，按量付费）
+    LLM_PROVIDER: str = "ollama"
+
+    # Ollama 配置（本地模型）
+    # Ollama API 地址（Docker 部署时用宿主机地址）
+    OLLAMA_URL: str = "http://localhost:11434"
+    # 对话模型（qwen2.5:1.5b 约 1GB，4G 内存可跑）
+    OLLAMA_MODEL: str = "qwen2.5:1.5b"
+    # 向量化模型（nomic-embed-text 约 274MB，768 维）
+    OLLAMA_EMBEDDING_MODEL: str = "nomic-embed-text"
+
+    # Claude API 密钥（当 LLM_PROVIDER=claude 时需要）
     ANTHROPIC_API_KEY: Optional[str] = None
 
-    # OpenAI API 密钥（用于 Embedding 向量化）
-    # 从 https://platform.openai.com 获取
-    # 如果不配置，向量搜索会降级为纯关键词搜索
+    # OpenAI API 密钥（可选，用于 Embedding，当 LLM_PROVIDER=claude 时使用）
     OPENAI_API_KEY: Optional[str] = None
 
-    # 默认使用的模型
-    # Haiku: 便宜、快，适合日常对话（约 ¥0.01/次对话）
-    # Sonnet: 更聪明，适合复杂分析（约 ¥0.1/次对话）
+    # Claude 模型（当 LLM_PROVIDER=claude 时使用）
     AI_MODEL_DAILY: str = "claude-haiku-4-5-20251001"
     AI_MODEL_DEEP: str = "claude-sonnet-4-6"
 
