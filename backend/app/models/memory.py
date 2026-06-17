@@ -103,17 +103,19 @@ class ToolCallLog(SQLModel, table=True):
     )
 
     # 输入参数（JSON 格式）
+    # 用 Text 类型，不限长度，存储完整的输入数据
     input_data: Optional[str] = Field(
         default=None,
         sa_column=Column(Text),
-        description="输入参数（JSON）"
+        description="输入参数（JSON，完整记录）"
     )
 
     # 输出结果（JSON 格式）
+    # 存储完整的输出，包括检索到的记忆原文、文档内容、AI 回复等
     output_data: Optional[str] = Field(
         default=None,
         sa_column=Column(Text),
-        description="输出结果（JSON）"
+        description="输出结果（JSON，完整记录）"
     )
 
     # 耗时（毫秒）
